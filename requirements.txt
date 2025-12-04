@@ -1,0 +1,12 @@
+streamlit
+openai
+pymupdf
+python-dotenv
+apify-client
+
+
+
+# uv venv
+# .venv\Scripts\activate
+# uv add -r requirements.txt
+# streamlit run app.py
