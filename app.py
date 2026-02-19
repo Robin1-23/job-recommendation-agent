@@ -45,16 +45,16 @@ st.markdown("""
 st.title("🤖 SkillMatch AI")
 
 st.markdown("""
-Get personalized job preparation and recommendations using AI.
+Upload your resume and get complete AI-powered job preparation:
 
-Upload your resume (PDF), and we’ll:
-- Summarize your profile  
-- Identify skill gaps  
-- Suggest a career roadmap  
-- Check ATS match score  
-- Recommend relevant jobs  
-- Generate cover letters  
-- Generate interview questions  
+- Resume summary  
+- Skill gaps detection  
+- Career roadmap  
+- ATS resume match score  
+- ATS optimized resume generator  
+- Job recommendations  
+- Cover letter generator  
+- Interview question generator  
 """)
 
 # ------------------------------
@@ -97,7 +97,7 @@ if uploaded_file:
     # ------------------------------
     # CAREER ROADMAP
     # ------------------------------
-    with st.spinner("Creating future roadmap..."):
+    with st.spinner("Creating career roadmap..."):
         roadmap = ask_openai(
             f"Suggest a future career roadmap based on this resume:\n\n{resume_text}",
             max_tokens=800
@@ -130,13 +130,12 @@ if uploaded_file:
     ats_job_description = st.text_area(
         "Paste Job Description for ATS Matching",
         height=200,
-        placeholder="Paste job description to check resume match..."
+        placeholder="Paste job description..."
     )
 
     if st.button("📈 Calculate ATS Match Score"):
 
         if ats_job_description:
-
             with st.spinner("Analyzing resume match..."):
                 ats_result = ask_openai(
                     f"""
@@ -147,7 +146,7 @@ if uploaded_file:
                     3. Resume Improvement Suggestions
                     4. ATS Optimization Tips
 
-                    Format clearly with headings.
+                    Format clearly.
 
                     RESUME:
                     {resume_text}
@@ -166,9 +165,48 @@ if uploaded_file:
                 ats_result,
                 file_name="ats_report.txt"
             )
-
         else:
             st.warning("Please paste job description.")
+
+    # ------------------------------
+    # ATS FRIENDLY RESUME GENERATOR
+    # ------------------------------
+    st.markdown("---")
+    st.markdown("<div class='section-title'>📄 ATS-Friendly Resume Generator</div>", unsafe_allow_html=True)
+
+    if st.button("✨ Generate ATS Optimized Resume"):
+
+        with st.spinner("Optimizing your resume..."):
+            ats_resume = ask_openai(
+                f"""
+                Rewrite and improve this resume to be ATS-friendly.
+
+                Requirements:
+                - Professional formatting
+                - Strong action verbs
+                - Keyword optimized
+                - ATS compatible structure
+                - Clear sections: Summary, Skills, Experience, Education, Projects
+                - Improve weak areas
+                - Include missing skills from gaps
+
+                ORIGINAL RESUME:
+                {resume_text}
+
+                SKILL GAPS:
+                {gaps}
+                """,
+                max_tokens=1500
+            )
+
+        st.success("ATS Optimized Resume Ready!")
+        st.markdown(f"<div class='card'>{ats_resume}</div>", unsafe_allow_html=True)
+
+        st.download_button(
+            "⬇ Download ATS Resume",
+            ats_resume,
+            file_name="ats_optimized_resume.txt"
+        )
 
     # ------------------------------
     # JOB RECOMMENDATIONS
@@ -190,7 +228,6 @@ if uploaded_file:
             linkedin_jobs = fetch_linkedin_jobs(search_keywords_clean, rows=50)
             naukri_jobs = fetch_naukri_jobs(search_keywords_clean, rows=50)
 
-        # LinkedIn Jobs
         st.markdown("<div class='section-title'>💼 LinkedIn Jobs</div>", unsafe_allow_html=True)
 
         if linkedin_jobs:
@@ -205,7 +242,6 @@ if uploaded_file:
         else:
             st.warning("No LinkedIn jobs found.")
 
-        # Naukri Jobs
         st.markdown("<div class='section-title'>💼 Naukri Jobs (India)</div>", unsafe_allow_html=True)
 
         if naukri_jobs:
@@ -232,38 +268,27 @@ if uploaded_file:
     with col1:
         st.subheader("📄 Cover Letter Generator")
 
-        job_description = st.text_area(
-            "Paste Job Description",
-            height=200,
-            placeholder="Paste job description here..."
-        )
+        job_description = st.text_area("Paste Job Description", height=200)
 
         if st.button("Generate Cover Letter"):
             if job_description:
                 with st.spinner("Writing cover letter..."):
                     cover_letter = ask_openai(
                         f"""
-                        Write a professional job cover letter based on:
+                        Write a professional cover letter based on:
 
                         RESUME:
                         {resume_text}
 
                         JOB DESCRIPTION:
                         {job_description}
-
-                        Make it professional, concise, and ATS friendly.
                         """,
                         max_tokens=1000
                     )
 
-                st.success("Cover Letter Generated!")
                 st.markdown(f"<div class='card'>{cover_letter}</div>", unsafe_allow_html=True)
 
-                st.download_button(
-                    "⬇ Download Cover Letter",
-                    cover_letter,
-                    file_name="cover_letter.txt"
-                )
+                st.download_button("⬇ Download", cover_letter)
             else:
                 st.warning("Please paste job description.")
 
@@ -275,13 +300,11 @@ if uploaded_file:
             with st.spinner("Generating questions..."):
                 interview_questions = ask_openai(
                     f"""
-                    Generate interview questions based on this resume in 3 sections:
+                    Generate interview questions based on this resume:
 
-                    1. Technical Questions
-                    2. Behavioral Questions
-                    3. Project-based Questions
-
-                    Use clear headings and bullet points.
+                    - Technical Questions
+                    - Behavioral Questions
+                    - Project-based Questions
 
                     RESUME:
                     {resume_text}
@@ -289,14 +312,9 @@ if uploaded_file:
                     max_tokens=1000
                 )
 
-            st.success("Interview Questions Ready!")
             st.markdown(f"<div class='card'>{interview_questions}</div>", unsafe_allow_html=True)
 
-            st.download_button(
-                "⬇ Download Questions",
-                interview_questions,
-                file_name="interview_questions.txt"
-            )
+            st.download_button("⬇ Download", interview_questions)
 
 # ------------------------------
 # FOOTER
